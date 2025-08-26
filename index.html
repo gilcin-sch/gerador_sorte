@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador da Sorte</title>
+    <style>
+        :root {
+            --primary: #209869;
+            --primary-dark: #167d54;
+            --secondary: #fff;
+            --background: #3ba56b;
+            --text: #333;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: var(--background);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--secondary);
+            border-radius: 20px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 530px;
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo h1 {
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo p {
+            color: var(--text);
+            opacity: 0.7;
+        }
+
+        .presets {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .preset-btn {
+            padding: 0.8rem 1.2rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .preset-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .generate-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .result {
+            margin-top: 2rem;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .result.show {
+            opacity: 1;
+        }
+
+        .numbers {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .number {
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            animation: popIn 0.5s ease forwards;
+            opacity: 0;
+            transform: scale(0);
+        }
+
+        .loading {
+            display: none;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+
+        .loading div {
+            width: 12px;
+            height: 12px;
+            margin: 0 5px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: bounce 0.5s ease infinite alternate;
+        }
+
+        .loading div:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .loading div:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0);
+            }
+            70% {
+                transform: scale(1.1);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes bounce {
+            to {
+                transform: translateY(-10px);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 1.5rem;
+            }
+
+            .number {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+
+            .preset-btn {
+                font-size: 0.8rem;
+                padding: 0.6rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>GERADOR DA SORTE</h1>
+            <p>Gere seus números da sorte</p>
+        </div>
+
+        <div class="presets">
+            <button class="preset-btn" data-game="megasena">Mega-Sena</button>
+            <button class="preset-btn" data-game="lotofacil">Lotofácil</button>
+            <button class="preset-btn" data-game="duplasena">Dupla Sena</button>
+        </div>
+
+        <div class="input-group">
+            <label for="quantity">Quantidade de Números</label>
+            <input type="number" id="quantity" value="6" min="1" max="60">
+        </div>
+
+        <div class="input-group">
+            <label for="min">Número Mínimo</label>
+            <input type="number" id="min" value="1" min="1" max="60">
+        </div>
+
+        <div class="input-group">
+            <label for="max">Número Máximo</label>
+            <input type="number" id="max" value="60" min="1" max="60">
+        </div>
+
+        <button class="generate-btn" id="generate">Gerar Números</button>
+
+        <div class="loading">
+            <div></div>
+            <div></div>
+            <div></div>
+        </div>
+
+        <div class="result" id="result">
+            <h3>Seus números da sorte são:</h3>
+            <div class="numbers" id="numbers"></div>
+        </div>
+    </div>
+
+    <script>
+        const presetGames = {
+            megasena: { quantity: 6, min: 1, max: 60 },
+            lotofacil: { quantity: 15, min: 1, max: 25 },
+            duplasena: { quantity: 6, min: 1, max: 50 }
+        };
+
+        document.querySelectorAll('.preset-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const game = button.dataset.game;
+                const preset = presetGames[game];
+                
+                document.getElementById('quantity').value = preset.quantity;
+                document.getElementById('min').value = preset.min;
+                document.getElementById('max').value = preset.max;
+            });
+        });
+
+        document.getElementById("generate").addEventListener("click", () => {
+            const min = parseInt(document.getElementById("min").value);
+            const max = parseInt(document.getElementById("max").value);
+            const quantity = parseInt(document.getElementById("quantity").value);
+            
+            if (!min || !max || min >= max) {
+                alert("Por favor, insira valores válidos. O máximo deve ser maior que o mínimo.");
+                return;
+            }
+
+            if (quantity > (max - min + 1)) {
+                alert("A quantidade de números não pode ser maior que o intervalo disponível.");
+                return;
+            }
+
+            const loading = document.querySelector('.loading');
+            const result = document.getElementById("result");
+            const numbersContainer = document.getElementById("numbers");
+            
+            loading.style.display = 'flex';
+            result.classList.remove('show');
+            numbersContainer.innerHTML = '';
+
+
+            const numbers = new Set();
+            while (numbers.size < quantity) {
+                const num = Math.floor(Math.random() * (max - min + 1)) + min;
+                numbers.add(num);
+            }
+
+            setTimeout(() => {
+                loading.style.display = 'none';
+                result.classList.add('show');
+                
+                // Create and animate each number
+                Array.from(numbers).sort((a, b) => a - b).forEach((num, index) => {
+                    const numberDiv = document.createElement('div');
+                    numberDiv.className = 'number';
+                    numberDiv.textContent = num;
+                    numberDiv.style.animationDelay = `${index * 0.1}s`;
+                    numbersContainer.appendChild(numberDiv);
+                });
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
